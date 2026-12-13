@@ -23,12 +23,12 @@ export const profile = {
   workPhoto: "/profile-desk.webp", // about section (at the desk)
   workPhotoAlt: "Sanil Patwa working on a laptop at his desk",
 
-  resume: "/Sanil_Patwa_Resume.pdf", // TODO: put the PDF in /public with this exact name
+  resume: "/Sanil_Patwa_Resume.pdf", // file lives in /public
 
-  email: "you@example.com", // TODO: your email
+  email: "sanilpatwa1703@gmail.com",
   phone: "", // optional, leave "" to hide
-  github: "https://github.com/SanilPatwa", // TODO: check this is your GitHub URL
-  linkedin: "https://www.linkedin.com/in/your-handle", // TODO: your LinkedIn URL
+  github: "https://github.com/SanilPatwa",
+  linkedin: "https://www.linkedin.com/in/sanil-patwa-89b874249/",
 };
 
 export const about = {
@@ -47,10 +47,10 @@ export const about = {
 /** Skill names must match a key in src/lib/icons.ts to show a logo (otherwise a dot is shown). */
 export const skills: { group: string; items: string[] }[] = [
   { group: "Frontend", items: ["React", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind CSS", "shadcn/ui", "Radix UI", "Vite"] },
-  { group: "Backend", items: ["Node.js", "Express", "REST APIs", "JWT auth", "bcrypt"] },
-  { group: "Databases", items: ["PostgreSQL", "Prisma", "MongoDB"] },
+  { group: "Backend", items: ["Node.js", "Express", "REST APIs", "JWT auth", "bcrypt", "EJS"] },
+  { group: "Databases", items: ["PostgreSQL", "Prisma", "MongoDB", "MySQL"] },
   { group: "Tools", items: ["Git", "GitHub", "VS Code", "Vercel", "Render", "Railway"] },
-  { group: "Other", items: ["C++ (DSA practice)", "React Native basics (Expo)"] },
+  { group: "Other", items: ["Java", "C++ (DSA practice)", "React Native basics (Expo)"] },
 ];
 
 export type Project = {
@@ -65,32 +65,33 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Field Sales CRM",
-    summary: "A CRM for field sales teams that replaces a manual Google Sheets workflow for managing leads.",
+    summary:
+      "Full-stack CRM for tracking field sales visits across salons, Ayurvedic stores and medical practitioners, modelled on a spreadsheet workflow I managed as a freelancer.",
     features: [
-      "Role-based auth (admin / sales rep)",
-      "Leads CRUD with a status pipeline",
-      "Lead assignment and follow-up notes",
-      "Status dashboard",
+      "Hot / Warm / Cold lead classification",
+      "Sample distribution logging",
+      "Role-based access (admin / viewer)",
+      "Deployed on Vercel + Railway",
     ],
     stack: ["React", "TypeScript", "Node.js", "Express", "Prisma", "PostgreSQL"],
     live: "https://abja-skin-care.vercel.app",
-    code: "", // TODO: GitHub link
+    code: "https://github.com/SanilPatwa/Abja-Skin-Care",
   },
   {
     title: "Imagify AI",
-    summary: "AI text-to-image generator with user accounts.",
-    features: ["User accounts with JWT + bcrypt auth", "Text-to-image generation via Pollinations.ai"],
+    summary: "AI image generation web app with user accounts; images are generated through the Pollinations.ai API.",
+    features: ["Registration and login with JWT + bcrypt", "Text-to-image generation", "Deployed on Vercel + Render"],
     stack: ["React", "Vite", "TypeScript", "Tailwind CSS", "shadcn/ui", "Node.js", "Express", "MongoDB", "JWT"],
-    live: "", // TODO
-    code: "", // TODO
+    live: "https://imagify-ai-topaz.vercel.app",
+    code: "https://github.com/SanilPatwa/Imagify-ai",
   },
   {
-    title: "Trello Clone",
-    summary: "Kanban-style task board with an auth UI (frontend).",
-    features: ["Kanban-style task board", "Auth UI"],
-    stack: ["React", "TypeScript", "Vite", "shadcn/ui", "Radix UI"],
-    live: "", // TODO
-    code: "", // TODO
+    title: "WanderLust",
+    summary: "Full-stack hotel listing website where users list properties, browse accommodations and post reviews.",
+    features: ["List and browse properties", "Post reviews"],
+    stack: ["Node.js", "Express", "MongoDB"],
+    live: "https://wanderlust-1-7qct.onrender.com/listings",
+    code: "https://github.com/SanilPatwa/wanderLust",
   },
 ];
 
@@ -102,7 +103,7 @@ export const experience = [
     points: [
       "Built React websites for 50+ customers",
       "Provided support and training for 500+ customers",
-      "Managed client WhatsApp Business API dashboards",
+      "Configured and managed WhatsApp Business API accounts for client businesses",
     ],
   },
   {
@@ -114,8 +115,8 @@ export const experience = [
   {
     role: "Web Developer Intern",
     company: "Unified Mentor",
-    period: "1 month",
-    points: ["Built modules for a gym management system"],
+    period: "Sep 2024 – Oct 2024",
+    points: ["Built part of a gym management system using Node.js and Express.js"],
   },
 ];
 

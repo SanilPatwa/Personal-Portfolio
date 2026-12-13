@@ -2,7 +2,7 @@ import type { IconType } from "react-icons";
 import {
   SiReact, SiTypescript, SiJavascript, SiHtml5, SiCss, SiTailwindcss, SiShadcnui, SiRadixui, SiVite,
   SiNodedotjs, SiExpress, SiJsonwebtokens, SiPostgresql, SiPrisma, SiMongodb, SiGit, SiGithub,
-  SiVercel, SiRender, SiRailway, SiCplusplus, SiExpo,
+  SiVercel, SiRender, SiRailway, SiCplusplus, SiExpo, SiMysql, SiEjs, SiOpenjdk,
 } from "react-icons/si";
 import { VscVscode } from "react-icons/vsc";
 import { FiLock, FiServer } from "react-icons/fi";
@@ -26,15 +26,18 @@ export const skillIcons: Record<string, IconType> = {
   "REST APIs": FiServer,
   "JWT auth": SiJsonwebtokens,
   bcrypt: FiLock,
+  EJS: SiEjs,
   PostgreSQL: SiPostgresql,
   Prisma: SiPrisma,
   MongoDB: SiMongodb,
+  MySQL: SiMysql,
   Git: SiGit,
   GitHub: SiGithub,
   "VS Code": VscVscode,
   Vercel: SiVercel,
   Render: SiRender,
   Railway: SiRailway,
+  Java: SiOpenjdk,
   "C++ (DSA practice)": SiCplusplus,
   "React Native basics (Expo)": SiExpo,
 };
