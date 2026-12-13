@@ -30,8 +30,9 @@ Until the keys are set, the form opens the visitor's email app instead.
 
 ## Deploy to Vercel
 
-Push to GitHub → "New Project" on Vercel → import the repo. Vercel detects Vite automatically (build: `npm run build`, output: `dist`).
-After the first deploy, replace `sanil-patwa.vercel.app` with your real URL in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
+This repo is connected to Vercel: every push to `main` deploys automatically to
+https://personal-portfolio-theta-indol-43.vercel.app (build: `npm run build`, output: `dist`).
+If you add a custom domain, update the URL in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
 
 ## Folder structure
 

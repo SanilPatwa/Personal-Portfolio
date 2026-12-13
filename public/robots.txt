@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# TODO: update the domain after deploying
-Sitemap: https://sanil-patwa.vercel.app/sitemap.xml
+Sitemap: https://personal-portfolio-theta-indol-43.vercel.app/sitemap.xml
