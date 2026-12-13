@@ -50,18 +50,19 @@ export function ProfilePhoto({ src, alt, badge }: { src: string; alt: string; ba
           <img
             src={src}
             alt={alt}
-            width={720}
-            height={720}
+            width={960}
+            height={960}
             fetchPriority="high"
-            className="h-full w-full object-cover object-[50%_20%]"
+            className="h-full w-full object-cover object-[50%_25%]"
           />
-          {/* Violet tint + bottom fade so the bright office photo sits in the dark theme */}
+          {/* Vignette darkens the busy office edges so the face stays the focus and the
+              photo sits in the dark theme; a faint violet wash ties it to the accent */}
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(160deg, rgba(139,92,246,0.22), transparent 50%), linear-gradient(to top, rgba(8,8,12,0.55), transparent 40%)",
+                "radial-gradient(circle at 50% 32%, transparent 38%, rgba(8,8,12,0.5) 72%, rgba(8,8,12,0.85) 100%), linear-gradient(160deg, rgba(139,92,246,0.18), transparent 55%)",
             }}
           />
         </div>
