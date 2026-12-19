@@ -38,7 +38,7 @@ export const about = {
   ],
   // Quick facts shown as small stat cards
   highlights: [
-    { value: "50+", label: "Customer websites built in React" },
+    { value: "50+", label: "Customer websites built" },
     { value: "500+", label: "Customers supported and trained" },
     { value: "ECE → Dev", label: "Switched to software by building real projects" },
   ],
@@ -101,7 +101,7 @@ export const experience = [
     company: "MBG CARD",
     period: "Oct 2025 – Dec 2026",
     points: [
-      "Built React websites for 50+ customers",
+      "Built websites for 50+ customers using HTML, CSS and JavaScript, with AI-assisted tools",
       "Provided support and training for 500+ customers",
       "Configured and managed WhatsApp Business API accounts for client businesses",
     ],
