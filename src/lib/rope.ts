@@ -30,15 +30,23 @@ export class Rope {
       p.y += vy + gravity;
     }
     const segment = this.length / (COUNT - 1);
+    const { points, anchor, end } = this;
+    const pin = () => {
+      points[0].x = anchor.x;
+      points[0].y = anchor.y;
+      if (!held) return;
+      end.x = held.x;
+      end.y = held.y;
+    };
+    // This loop runs thousands of times per frame, so it sticks to plain arithmetic
     for (let k = 0; k < 24; k++) {
-      Object.assign(this.points[0], this.anchor);
-      if (held) Object.assign(this.end, held);
+      pin();
       for (let i = 1; i < COUNT; i++) {
-        const a = this.points[i - 1];
-        const b = this.points[i];
+        const a = points[i - 1];
+        const b = points[i];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 1;
+        const d = Math.sqrt(dx * dx + dy * dy) || 1;
         const shift = (d - segment) / d / 2;
         a.x += dx * shift;
         a.y += dy * shift;
@@ -46,8 +54,7 @@ export class Rope {
         b.y -= dy * shift;
       }
     }
-    Object.assign(this.points[0], this.anchor);
-    if (held) Object.assign(this.end, held);
+    pin();
     return motion;
   }
 

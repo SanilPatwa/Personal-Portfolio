@@ -51,6 +51,7 @@ export type Project = {
   features: string[];
   stack: string[]; // names that match a skill above light up that pin
   hosting: string[];
+  // Screenshots taller than 16:10 scroll inside their frame as the visitor scrolls past
   image?: { src: string; alt: string; width: number; height: number };
   live?: string; // leave "" or remove to hide the button
   code?: string;
@@ -77,7 +78,7 @@ export const projects: Project[] = [
     features: ["Registration and login with JWT + bcrypt", "Text-to-image generation"],
     stack: ["React", "Vite", "TypeScript", "Tailwind CSS", "shadcn/ui", "Node.js", "Express", "MongoDB", "JWT auth", "bcrypt"],
     hosting: ["Vercel", "Render"],
-    image: { src: "/project-imagify.webp", alt: "The Imagify AI app in its live demo", width: 1200, height: 750 },
+    image: { src: "/project-imagify.webp", alt: "Imagify AI showing the picture it made for the prompt: a red hot air balloon over green hills at sunrise", width: 1200, height: 900 },
     live: "https://imagify-ai-topaz.vercel.app",
     code: "https://github.com/SanilPatwa/Imagify-ai",
   },
@@ -87,7 +88,7 @@ export const projects: Project[] = [
     features: ["List and browse properties", "Post reviews"],
     stack: ["Node.js", "Express", "MongoDB"],
     hosting: ["Render"],
-    image: { src: "/project-wanderlust.webp", alt: "WanderLust home page showing a grid of places to stay with nightly prices", width: 1200, height: 750 },
+    image: { src: "/project-wanderlust.webp", alt: "WanderLust home page showing a grid of places to stay with nightly prices", width: 1200, height: 1143 },
     live: "https://wanderlust-1-7qct.onrender.com/listings",
     code: "https://github.com/SanilPatwa/wanderLust",
   },

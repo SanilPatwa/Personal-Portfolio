@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { StretchHeading } from "../components/StretchHeading";
 import { projects, skills } from "../data";
+import { useArrive } from "../lib/useArrive";
 
 /** Same colours as the hero wires, so frontend is always yellow, and so on. */
 const COLORS: Record<string, string> = {
@@ -21,14 +23,18 @@ export function Skills() {
   const chosen = projects.find((p) => p.title === project);
   const isOn = (name: string) => !chosen || [...chosen.stack, ...chosen.hosting].includes(name);
 
+  const chip = useRef<HTMLDivElement>(null);
+  useArrive(chip, ".pin");
+
+  /** One leg of the chip and its label. The leg slides out of the body when its row scrolls into view. */
   const pin = (p: { name: string; group: string; n: number }, side: "left" | "right") => {
     const on = isOn(p.name);
     return (
       <li
         key={p.n}
-        className={`flex min-h-11 flex-1 items-center gap-2 text-[0.95rem] leading-tight sm:gap-4 sm:text-lg ${side === "left" ? "flex-row text-right" : "flex-row-reverse text-left"}`}
+        className={`pin flex min-h-11 flex-1 items-center gap-2 text-[0.95rem] leading-tight sm:gap-4 sm:text-lg ${side === "left" ? "flex-row text-right" : "flex-row-reverse text-left"}`}
       >
-        <span className={`flex-1 transition-colors ${on ? "font-semibold text-ink" : "text-[#66737f]"}`}>
+        <span className={`pin-name flex-1 ${on ? "font-semibold text-ink" : "text-[#66737f]"}`}>
           {p.name}
           <span className="sr-only">
             {" "}
@@ -38,7 +44,7 @@ export function Skills() {
         </span>
         <span
           aria-hidden="true"
-          className="h-4 w-4 shrink-0 transition-colors sm:w-14"
+          className={`pin-leg h-4 w-4 shrink-0 sm:w-14 ${side === "left" ? "origin-right" : "origin-left"}`}
           style={{ background: on ? COLORS[p.group] : "#c3cacd" }}
         />
       </li>
@@ -49,7 +55,7 @@ export function Skills() {
     <section id="skills" className="bg-plastic py-20 md:py-32">
       <div className="wrap grid gap-x-16 gap-y-12 lg:grid-cols-[4fr_7fr]">
         <div>
-          <h2 className="display display-lg lg:!text-[clamp(2.1rem,4vw,3.6rem)]">Skills, pin{"\u00a0"}by{"\u00a0"}pin</h2>
+          <StretchHeading lines={["Skills,", "pin by pin"]} className="text-[clamp(min(2.1rem,9.4vw),4vw,3.6rem)]" />
           <p className="mt-6 max-w-[30rem] text-lg">
             {pins.length} pins, one per skill. Pick a project to see which ones it uses.
           </p>
@@ -76,7 +82,7 @@ export function Skills() {
           </ul>
         </div>
 
-        <div className="grid grid-cols-[1fr_3.25rem_1fr] sm:grid-cols-[1fr_11rem_1fr]">
+        <div ref={chip} className="grid grid-cols-[1fr_3.25rem_1fr] sm:grid-cols-[1fr_11rem_1fr]">
           <ul className="flex flex-col py-4">{left.map((p) => pin(p, "left"))}</ul>
           <div aria-hidden="true" className="relative flex justify-between bg-chip px-2 py-4 text-sm text-[#aeb8c1] shadow-[0_6px_0_#05070a] sm:px-3">
             <span className="absolute top-0 left-1/2 h-4 w-8 -translate-x-1/2 rounded-b-full bg-plastic sm:h-6 sm:w-12" />

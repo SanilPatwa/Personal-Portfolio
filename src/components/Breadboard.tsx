@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Board, LAYERS, type Plugged } from "../lib/board";
+import { WIRE_START } from "./Wire";
 
 const ALL: Plugged = [true, true, true];
 
@@ -18,6 +19,8 @@ function explain([frontend, backend, database]: Plugged) {
 export function Breadboard() {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const caption = useRef<HTMLDivElement>(null);
+  const port = useRef<HTMLSpanElement>(null);
   const chips = useRef<HTMLSpanElement[]>([]);
   const plugs = useRef<HTMLButtonElement[]>([]);
   const board = useRef<Board | null>(null);
@@ -43,7 +46,9 @@ export function Breadboard() {
     let width = 0;
     const place = (state: Plugged) => {
       width = box.current!.clientWidth;
-      setHeight(b.layout(width, window.innerHeight, state));
+      const margin = caption.current!.getBoundingClientRect().left;
+      setHeight(b.layout(width, window.innerHeight, margin, state));
+      Object.assign(port.current!.style, { left: `${b.port.x}px`, top: `${b.port.y}px` });
     };
 
     // Intro: the three wires plug themselves in, then the name lights up
@@ -67,8 +72,18 @@ export function Breadboard() {
       place(current.current);
     });
     observer.observe(box.current!);
+
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      if (canvas.current!.getBoundingClientRect().bottom > 0) b.sway(dy);
+    };
+    if (!still) window.addEventListener("scroll", onScroll, { passive: true });
+
     return () => {
       timers.forEach(clearTimeout);
+      window.removeEventListener("scroll", onScroll);
       observer.disconnect();
       b.destroy();
     };
@@ -84,6 +99,7 @@ export function Breadboard() {
   return (
     <div>
       <div ref={box} className="relative w-full" style={{ height: height ?? "54svh" }}>
+        <span ref={port} id={WIRE_START} className="absolute" />
         <canvas ref={canvas} aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10 block w-full" />
         <div className="absolute inset-x-0 top-0 z-30" style={{ height: 0 }}>
           {LAYERS.map((layer, i) => (
@@ -132,7 +148,7 @@ export function Breadboard() {
         </div>
       </div>
 
-      <div className="wrap relative flex flex-wrap content-start items-center gap-x-6 pt-11 max-md:min-h-[9.5rem] md:min-h-[6.75rem] md:pt-16">
+      <div ref={caption} className="wrap z-20 flex flex-wrap content-start items-center gap-x-6 pt-11 max-md:min-h-[9.5rem] md:min-h-[6.75rem] md:pt-16">
         <p aria-live="polite" className="relative z-20 max-w-[38rem] text-white">
           {explain(plugged)}
         </p>

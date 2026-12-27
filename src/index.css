@@ -24,11 +24,17 @@ html {
   font-size: 1.0625rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
 }
 
 body {
   overflow-x: clip;
+}
+
+/* Touch screens glide to menu links natively; with a mouse, SmoothScroll.tsx does it */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 ::selection {
@@ -52,7 +58,7 @@ body {
     text-wrap: balance;
   }
   .display-lg {
-    font-size: clamp(2.1rem, 5.4vw, 4.6rem);
+    font-size: clamp(min(2.1rem, 9.4vw), 5.4vw, 4.6rem);
   }
   .display-md {
     font-size: clamp(1.6rem, 3vw, 2.5rem);
@@ -61,6 +67,13 @@ body {
   .wrap {
     width: min(100% - 2.5rem, 77.5rem);
     margin-inline: auto;
+    position: relative;
+    z-index: 2; /* above the wire that runs down the page */
+  }
+  @media (width >= 48rem) {
+    .wrap {
+      width: min(100% - 6rem, 77.5rem);
+    }
   }
   .link {
     text-decoration: underline;
@@ -137,8 +150,163 @@ body {
   outline-offset: -4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* ── The wire that runs down the page ── */
+.page-wire {
+  position: absolute;
+  inset: 0;
+  z-index: 1; /* above section backgrounds, below their content */
+  overflow: hidden; /* pieces waiting off to the side must not widen the page: phones would zoom out */
+  overflow: clip;
+  pointer-events: none;
+  visibility: hidden; /* until it has been laid out */
+}
+.page-wire-window {
+  position: absolute;
+  overflow: hidden;
+  will-change: transform;
+}
+.page-wire-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  will-change: transform;
+}
+.page-wire-shadow {
+  stroke: rgb(6 24 52 / 0.2);
+  stroke-width: var(--wire);
+  transform: translate(calc(var(--wire) * 0.35), calc(var(--wire) * 0.7));
+}
+.page-wire-edge {
+  stroke: #c98a00;
+  stroke-width: var(--wire);
+}
+.page-wire-core {
+  stroke: var(--color-wire-yellow);
+  stroke-width: calc(var(--wire) * 0.7);
+}
+.page-wire-plug {
+  position: absolute;
+  left: -9px;
+  top: -28px;
+  width: 18px;
+  height: 44px;
+  transform-origin: 9px 28px; /* the hole */
+}
+
+/* ── Skills: each leg slides out of the chip when its row arrives (see lib/useArrive.ts) ── */
+.pin-leg {
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--wait, 0ms), background-color 150ms;
+}
+.pin-name {
+  transition: opacity 520ms ease-out var(--wait, 0ms), color 150ms;
+}
+[data-waiting] > .pin-leg {
+  transform: scaleX(0);
+}
+[data-waiting] > .pin-name {
+  opacity: 0.25;
+}
+
+/* ── Motion that follows the scroll position ──
+   These use CSS scroll timelines and only move transforms, so the browser never has to
+   redraw anything while scrolling. Browsers without scroll timelines, and people who ask
+   for less motion, simply see the finished state.
+   "cover 0%" is when an element first peeks in at the bottom of the screen. */
+.wave-window {
+  position: absolute;
+  inset: -6px 0;
+  overflow: hidden;
+}
+.wave-drawing {
+  position: absolute;
+  inset: 0;
+}
+.wave-beam {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2px;
+  background: #fff;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Timeline: a beam sweeps left to right and leaves the line behind it. The window
+       slides open while the drawing slides back by the same amount, so the line stays put. */
+    .wave {
+      view-timeline: --wave;
+    }
+    .wave-window,
+    .wave-drawing,
+    .wave-beam {
+      animation: slide-open linear both;
+      animation-timeline: --wave;
+      animation-range: cover 10% cover 54%;
+    }
+    .wave-drawing {
+      animation-name: slide-back;
+    }
+    .wave-beam {
+      animation-name: beam;
+    }
+
+    /* Project screenshots: the app scrolls inside its frame */
+    .screen {
+      view-timeline: --screen;
+    }
+    .screen-page {
+      animation: screen-page linear both;
+      animation-timeline: --screen;
+      animation-range: cover 24% cover 76%;
+    }
+
+    /* Headings widen from condensed to extended. Big screens use the font's own width axis;
+       phones stretch the finished letters instead, which costs them almost nothing. */
+    .stretch {
+      transform-origin: 0 50%;
+      animation: stretch-phone linear both;
+      animation-timeline: view();
+      animation-range: cover 3% cover 38%;
+    }
+    @media (width >= 48rem) {
+      .stretch {
+        animation-name: stretch;
+        animation-timing-function: steps(35); /* so letter shapes can be reused */
+      }
+    }
+  }
+}
+@keyframes slide-open {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes slide-back {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes beam {
+  from,
+  98% {
+    opacity: 1;
+  }
+}
+@keyframes screen-page {
+  to {
+    transform: translateY(var(--hidden));
+  }
+}
+@keyframes stretch {
+  from {
+    font-stretch: 55%;
+  }
+  to {
+    font-stretch: 125%;
+  }
+}
+@keyframes stretch-phone {
+  from {
+    transform: scaleX(0.62);
   }
 }

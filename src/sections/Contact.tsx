@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { LedStrip } from "../components/LedStrip";
+import { StretchHeading } from "../components/StretchHeading";
 import { profile } from "../data";
 
 // EmailJS keys come from .env (see .env.example). They are public keys by design.
@@ -11,7 +12,8 @@ type Status = "idle" | "sending" | "sent" | "opened" | "error";
 
 const field = "mt-1.5 block w-full rounded-[4px] border-2 border-ink bg-white px-4 py-3 text-ink";
 
-export function Contact() {
+/** `powered` turns true when the wire that runs down the page plugs into the sign. */
+export function Contact({ powered }: { powered: boolean }) {
   const [status, setStatus] = useState<Status>("idle");
   const [name, setName] = useState("");
 
@@ -51,10 +53,10 @@ export function Contact() {
 
   return (
     <section id="contact" className="bg-wire-yellow">
-      <LedStrip text={sign} />
+      <LedStrip text={powered ? sign : ""} />
       <div className="wrap grid gap-x-16 gap-y-12 py-16 md:py-24 lg:grid-cols-2">
         <div>
-          <h2 className="display display-lg">Hiring? Talk to me</h2>
+          <StretchHeading lines={["Hiring?", "Talk to me"]} />
           <p className="mt-6 max-w-[32rem] text-lg">
             I'm looking for frontend, backend (Node.js) or full-stack roles, and I can join immediately. I usually reply
             within a day.

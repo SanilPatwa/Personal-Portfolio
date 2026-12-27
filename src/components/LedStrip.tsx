@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 import { canShow, drawHole, LedField, makeLedSprite, textCols } from "../lib/led";
+import { WIRE_END } from "./Wire";
 
 /** A single-line LED strip that shows whatever text it's given. */
 export function LedStrip({ text }: { text: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const port = useRef<HTMLSpanElement>(null);
   const show = useRef<(text: string) => void>(() => {});
   const latest = useRef(text);
   latest.current = text;
@@ -27,6 +29,9 @@ export function LedStrip({ text }: { text: string }) {
       el.style.height = `${height}px`;
       el.width = Math.round(width * dpr);
       el.height = Math.round(height * dpr);
+      // The wire plugs into the top row, a few holes in from the right and clear of the letters
+      port.current!.style.left = `${x0 + (cols - 5) * cell}px`;
+      port.current!.style.top = `${y0}px`;
       const sprite = makeLedSprite(cell, dpr);
       const leds = new LedField(cols, rows);
 
@@ -70,5 +75,10 @@ export function LedStrip({ text }: { text: string }) {
 
   useEffect(() => show.current(text), [text]);
 
-  return <canvas ref={canvas} aria-hidden="true" className="block w-full" />;
+  return (
+    <div className="relative" aria-hidden="true">
+      <canvas ref={canvas} className="block w-full" />
+      <span ref={port} id={WIRE_END} className="absolute" />
+    </div>
+  );
 }

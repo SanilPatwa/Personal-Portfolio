@@ -1,8 +1,10 @@
+import { StretchHeading } from "../components/StretchHeading";
 import { certifications, education, experience } from "../data";
 
 /**
  * Work and study drawn as a digital timing diagram: each line goes high while
- * that job or degree was active, all against one shared time axis.
+ * that job or degree was active, all against one shared time axis. Scrolling sweeps each
+ * line from 2021 to now, the way a logic analyser draws it (see .wave in index.css).
  */
 const FIRST_YEAR = 2021;
 const LAST_YEAR = 2026;
@@ -24,41 +26,31 @@ export function Timeline() {
   return (
     <section id="timeline" className="bg-ink py-20 text-white md:py-32">
       <div className="wrap">
-        <h2 className="display display-lg">Work and study</h2>
+        <StretchHeading lines={["Work", "and study"]} />
         <p className="mt-5 max-w-[36rem] text-lg text-[#c6d3e2]">Drawn as a timing diagram. A line goes high while I was there.</p>
 
         <div className="relative mt-14">
           <Axis />
           <ol>
-            {signals.map((s) => {
-              const a = position(s.start);
-              const b = position(s.end, true);
-              return (
-                <li key={s.title + s.place} className="grid gap-x-10 gap-y-4 border-t border-white/20 py-8 lg:grid-cols-[19rem_1fr]">
-                  <div>
-                    <h3 className="text-xl leading-snug font-bold">{s.title}</h3>
-                    <p className="mt-1">{s.place}</p>
-                    <p className="text-[#c6d3e2]">{s.period}</p>
-                  </div>
-                  <div>
-                    <div className="relative h-14">
-                      <YearLines />
-                      <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 h-full w-full overflow-visible">
-                        <rect x={a} y={4} width={b - a} height={32} fill={s.color} opacity={0.2} />
-                        <path d={`M0 36H${a}V4H${b}V36H100`} fill="none" stroke={s.color} strokeWidth={3} vectorEffect="non-scaling-stroke" />
-                      </svg>
-                    </div>
-                    {s.points.length > 0 && (
-                      <ul className="mt-5 max-w-[42rem] list-disc space-y-1 pl-5">
-                        {s.points.map((p) => (
-                          <li key={p}>{p}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
+            {signals.map((s) => (
+              <li key={s.title + s.place} className="grid gap-x-10 gap-y-4 border-t border-white/20 py-8 lg:grid-cols-[19rem_1fr]">
+                <div>
+                  <h3 className="text-xl leading-snug font-bold">{s.title}</h3>
+                  <p className="mt-1">{s.place}</p>
+                  <p className="text-[#c6d3e2]">{s.period}</p>
+                </div>
+                <div>
+                  <Waveform from={position(s.start)} to={position(s.end, true)} color={s.color} />
+                  {s.points.length > 0 && (
+                    <ul className="mt-5 max-w-[42rem] list-disc space-y-1 pl-5">
+                      {s.points.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ))}
           </ol>
         </div>
 
@@ -74,6 +66,23 @@ export function Timeline() {
         </div>
       </div>
     </section>
+  );
+}
+
+function Waveform({ from, to, color }: { from: number; to: number; color: string }) {
+  return (
+    <div aria-hidden="true" className="wave relative h-14">
+      <YearLines />
+      <div className="wave-window">
+        <div className="wave-drawing py-1.5">
+          <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="h-full w-full overflow-visible">
+            <rect x={from} y={4} width={to - from} height={32} fill={color} opacity={0.2} />
+            <path d={`M0 36H${from}V4H${to}V36H100`} fill="none" stroke={color} strokeWidth={3} vectorEffect="non-scaling-stroke" />
+          </svg>
+        </div>
+        <div className="wave-beam" />
+      </div>
+    </div>
   );
 }
 

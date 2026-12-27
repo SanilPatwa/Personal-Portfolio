@@ -3,10 +3,10 @@ import { profile } from "../data";
 
 export function Hero() {
   return (
-    <section aria-label="Introduction" className="bg-mat pb-20 text-white md:pb-24">
+    <section aria-label="Introduction" className="isolate bg-mat pb-20 text-white md:pb-24">
       <Breadboard />
-      <div className="wrap grid items-start gap-x-14 gap-y-7 pt-5 lg:grid-cols-[1.5fr_1fr]">
-        <h1 className="display text-[clamp(1.75rem,3.5vw,3rem)]">
+      <div className="wrap z-20 grid items-start gap-x-14 gap-y-7 pt-5 lg:grid-cols-[1.5fr_1fr]">
+        <h1 className="display text-[clamp(1.75rem,3.4vw,3rem)]">
           <span className="sr-only">{profile.name}. </span>
           <span className="block">Full-stack developer,</span> <span className="block">trained on circuits</span>
         </h1>

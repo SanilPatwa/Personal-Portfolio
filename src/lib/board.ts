@@ -28,6 +28,8 @@ function message([frontend, backend, database]: Plugged, narrow: boolean): strin
 export class Board {
   private ctx: CanvasRenderingContext2D;
   private base = document.createElement("canvas");
+  private lit = document.createElement("canvas"); // the board with its LEDs, once they stop changing
+  private litReady = false;
   private sprite!: HTMLCanvasElement;
   private leds!: LedField;
   private wires: Wire[] = [];
@@ -35,6 +37,8 @@ export class Board {
   private x0 = 0;
   private displayTop = 0;
   private narrow = false;
+  /** The hole where the page-long wire starts, near the right margin. */
+  port = { x: 0, y: 0 };
   private width = 0;
   private height = 0;
   private dpr = 1;
@@ -52,7 +56,7 @@ export class Board {
   }
 
   /** Measures, lays everything out and redraws the static board. Returns the board's height. */
-  layout(width: number, viewportHeight: number, plugged: Plugged): number {
+  layout(width: number, viewportHeight: number, margin: number, plugged: Plugged): number {
     this.width = width;
     this.narrow = width < 700;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -71,7 +75,7 @@ export class Board {
     this.height = totalRows * cell;
 
     const cssHeight = this.height + OVERHANG;
-    for (const c of [this.canvas, this.base]) {
+    for (const c of [this.canvas, this.base, this.lit]) {
       c.width = Math.round(width * this.dpr);
       c.height = Math.round(cssHeight * this.dpr);
     }
@@ -83,6 +87,7 @@ export class Board {
 
     // Chips and wires. Everything snaps to holes.
     const snapX = (x: number) => this.x0 + Math.round((x - this.x0) / cell) * cell;
+    this.port = { x: snapX(width - margin / 2), y: lowerTop + (lowerRows - 1) * cell };
     const content = Math.min(width - (this.narrow ? 24 : 80), 1240);
     const left = (width - content) / 2;
     const chipW = (this.narrow ? 7 : 9) * cell;
@@ -115,6 +120,7 @@ export class Board {
     const lines = message(this.state, this.narrow);
     const top = this.narrow && lines.length === 1 ? 5 : 1;
     this.leds.show(lines, top, instant || this.still);
+    this.litReady = false;
   }
 
   /** `quietly` keeps the LEDs dark, used while the intro is still plugging wires in. */
@@ -132,6 +138,19 @@ export class Board {
     }
     if (this.still) for (let k = 0; k < 400; k++) wire.rope.step(this.cell * 0.03, plugged ? wire.socket : null);
     if (!quietly) this.show();
+    this.wake();
+  }
+
+  /** The page scrolled by `dy`. Loose loops of wire lag behind the board, so they swing. */
+  sway(dy: number) {
+    const push = Math.max(-1, Math.min(1, dy / 40)) * this.cell * 0.045;
+    for (const w of this.wires) {
+      if (w.drag || w.travel) continue;
+      for (const p of w.rope.points) {
+        p.px -= push;
+        p.py -= Math.abs(push) * 0.5;
+      }
+    }
     this.wake();
   }
 
@@ -168,7 +187,8 @@ export class Board {
   private tick = (now: number) => {
     const ms = Math.min(40, now - this.last);
     this.last = now;
-    let moving = this.leds.step(ms);
+    const fading = this.leds.step(ms);
+    let moving = fading;
     // Fixed-size steps keep the wires behaving the same on 60 Hz and 144 Hz screens
     this.carry += ms;
     while (this.carry >= 8) {
@@ -185,7 +205,7 @@ export class Board {
         if (w.rope.step(this.cell * 0.03, held) > 0.12) moving = true;
       }
     }
-    this.draw();
+    this.draw(fading);
     this.quiet = moving ? 0 : this.quiet + 1;
     this.frame = this.quiet < 30 ? requestAnimationFrame(this.tick) : 0;
   };
@@ -239,13 +259,28 @@ export class Board {
     for (let r = 0; r < lowerRows; r++) row(lowerTop + r * cell);
   }
 
-  private draw() {
-    const { ctx, cell } = this;
+  /** Copies the board and its LEDs onto a canvas. */
+  private drawBoard(ctx: CanvasRenderingContext2D) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
     ctx.drawImage(this.base, 0, 0);
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this.leds.draw(ctx, this.sprite, this.x0, this.displayTop, cell);
+    this.leds.draw(ctx, this.sprite, this.x0, this.displayTop, this.cell);
+  }
+
+  private draw(fading: boolean) {
+    const { ctx, cell } = this;
+    if (fading) this.drawBoard(ctx);
+    else {
+      if (!this.litReady) {
+        this.drawBoard(this.lit.getContext("2d")!);
+        this.litReady = true;
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      ctx.drawImage(this.lit, 0, 0);
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
 
     ctx.lineCap = "round";
     ctx.lineJoin = "round";

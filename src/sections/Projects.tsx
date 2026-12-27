@@ -1,4 +1,6 @@
 import { LeadSorter } from "../components/LeadSorter";
+import { Screenshot } from "../components/Screenshot";
+import { StretchHeading } from "../components/StretchHeading";
 import { projects, type Project } from "../data";
 
 const list = (items: string[]) =>
@@ -38,7 +40,7 @@ export function Projects() {
   return (
     <section id="projects" className="bg-plastic py-20 md:py-32">
       <div className="wrap">
-        <h2 className="display display-lg max-w-[14ch]">Three apps, all live</h2>
+        <StretchHeading lines={["Three apps,", "all live"]} />
 
         <article className="mt-14 grid items-start gap-x-14 gap-y-10 md:mt-20 lg:grid-cols-[5fr_7fr]">
           <Details project={featured} />
@@ -48,17 +50,7 @@ export function Projects() {
         <div className="mt-24 grid gap-x-14 gap-y-20 md:mt-32 md:grid-cols-2">
           {rest.map((p) => (
             <article key={p.title}>
-              {p.image && (
-                <img
-                  src={p.image.src}
-                  alt={p.image.alt}
-                  width={p.image.width}
-                  height={p.image.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="mb-8 aspect-[16/10] w-full border-2 border-ink object-cover object-top"
-                />
-              )}
+              {p.image && <Screenshot {...p.image} />}
               <Details project={p} />
             </article>
           ))}
