@@ -96,7 +96,7 @@ export const projects: Project[] = [
 /** `start` and `end` (year-month) place each item on the timeline drawing. */
 export const experience = [
   {
-    role: "System Support Engineer",
+    role: "Application Support Engineer",
     company: "MBG CARD",
     period: "Oct 2025 – Dec 2026",
     start: "2025-10",
